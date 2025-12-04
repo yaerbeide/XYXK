@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.ClassroomMapper">
+    <sql id="Base_Column_List">
+        id,name,capacity,floor_id,content
+    </sql>
+    <select id="selectAll" resultType="com.example.entity.Classroom">
+        select classroom.*, floor.name as floorName, floor.building as building
+        from classroom
+        left join floor on classroom.floor_id = floor.id
+        <where>
+            <if test="id != null"> and classroom.id = #{id}</if>
+            <if test="name != null"> and classroom.name like concat('%', #{name}, '%')</if>
+            <if test="capacity != null"> and classroom.capacity = #{capacity}</if>
+            <if test="floorId != null"> and classroom.floor_id = #{floorId}</if>
+        </where>
+        order by classroom.id desc
+    </select>
+    <select id="selectById" resultType="com.example.entity.Classroom">
+        select <include refid="Base_Column_List" /> from classroom where id = #{id}
+    </select>
+    <delete id="deleteById">
+        delete from classroom where id = #{id}
+    </delete>
+    <insert id="insert" parameterType="com.example.entity.Classroom" useGeneratedKeys="true">
+        insert into classroom
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="name != null">name,</if>
+            <if test="capacity != null">capacity,</if>
+            <if test="floorId != null">floor_id,</if>
+            <if test="content != null">content,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="name != null">#{name},</if>
+            <if test="capacity != null">#{capacity},</if>
+            <if test="floorId != null">#{floorId},</if>
+            <if test="content != null">#{content},</if>
+        </trim>
+    </insert>
+    <update id="updateById" parameterType="com.example.entity.Classroom">
+        update classroom
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="capacity != null">capacity = #{capacity},</if>
+            <if test="floorId != null">floor_id = #{floorId},</if>
+            <if test="content != null">content = #{content},</if>
+        </set>
+        where id = #{id}
+    </update>
+</mapper>
+

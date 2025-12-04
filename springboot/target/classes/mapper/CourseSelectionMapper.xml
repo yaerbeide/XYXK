@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.CourseSelectionMapper">
+    <sql id="Base_Column_List">
+        id, student_id, course_id, term, status, created_time
+    </sql>
+
+    <select id="selectAll" resultType="com.example.entity.CourseSelection">
+        select <include refid="Base_Column_List" /> from course_selection
+        <where>
+            <if test="id != null"> and id = #{id}</if>
+            <if test="studentId != null"> and student_id = #{studentId}</if>
+            <if test="courseId != null"> and course_id = #{courseId}</if>
+            <if test="term != null"> and term = #{term}</if>
+            <if test="status != null"> and status = #{status}</if>
+        </where>
+        order by id desc
+    </select>
+
+    <select id="selectById" resultType="com.example.entity.CourseSelection">
+        select <include refid="Base_Column_List" /> from course_selection where id = #{id}
+    </select>
+
+    <select id="selectByStudentId" resultType="com.example.entity.CourseSelection">
+        select <include refid="Base_Column_List" /> from course_selection where student_id = #{studentId} order by id desc
+    </select>
+
+    <select id="selectByStudentAndCourse" resultType="com.example.entity.CourseSelection">
+        select <include refid="Base_Column_List" /> from course_selection where student_id = #{studentId} and course_id = #{courseId}
+    </select>
+
+    <delete id="deleteById">
+        delete from course_selection where id = #{id}
+    </delete>
+
+    <delete id="deleteByStudentAndCourse">
+        delete from course_selection where student_id = #{studentId} and course_id = #{courseId}
+    </delete>
+
+    <insert id="insert" parameterType="com.example.entity.CourseSelection" useGeneratedKeys="true" keyProperty="id">
+        insert into course_selection
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="studentId != null">student_id,</if>
+            <if test="courseId != null">course_id,</if>
+            <if test="term != null">term,</if>
+            <if test="status != null">status,</if>
+            <if test="createdTime != null">created_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="studentId != null">#{studentId},</if>
+            <if test="courseId != null">#{courseId},</if>
+            <if test="term != null">#{term},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createdTime != null">#{createdTime},</if>
+        </trim>
+    </insert>
+    <update id="updateStatus">
+        update course_selection set status = #{status} where id = #{id}
+    </update>
+
+    <update id="updateStatusByStudentAndCourse">
+        update course_selection set status = #{status} where student_id = #{studentId} and course_id = #{courseId}
+    </update>
+    <select id="countByStatusAndCourse" resultType="java.lang.Integer">
+        select count(*) from course_selection where status = #{status} and course_id = #{courseId}
+    </select>
+
+    <select id="selectByCourseId" resultType="com.example.entity.CourseSelection">
+        select <include refid="Base_Column_List" /> from course_selection where course_id = #{courseId}
+    </select>
+
+    <select id="selectStudentsByCourseId" resultType="com.example.entity.Student">
+        select s.*, c.name as collegeName, sp.name as specialityName, cl.name as className
+        from course_selection cs
+        left join student s on cs.student_id = s.id
+        left join college c on s.college_id = c.id
+        left join speciality sp on s.speciality_id = sp.id
+        left join classes cl on s.class_id = cl.id
+        where cs.course_id = #{courseId} and cs.status = 'SELECTED'
+    </select>
+
+    <select id="selectCreditsByStudent" resultType="java.util.Map">
+        select cs.student_id as studentId, sum(c.credit) as totalCredit
+        from course_selection cs
+        left join course c on cs.course_id = c.id
+        where cs.status = 'SELECTED'
+        group by cs.student_id
+    </select>
+
+    <select id="countStatusGroupByCourse" resultType="java.util.Map">
+        select course_id as courseId, count(*) as count from course_selection where status = #{status} group by course_id
+    </select>
+</mapper>

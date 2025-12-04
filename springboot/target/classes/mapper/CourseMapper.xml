@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.CourseMapper">
+    <sql id="Base_Column_List">
+        id,code,name,credit,hours,type,assessment,college_id,intro,prereq,intro_draft,prereq_draft,pending_start_time,pending_end_time,pending_place,edit_reason,time,place,max_enroll,teacher_id,status,audit_remark,edit_pending,selected_count,created_by,created_time,updated_time
+    </sql>
+    <select id="selectAll" resultType="com.example.entity.Course">
+        select c.*, t.name as teacherName, college.name as collegeName
+        from course c
+        left join teacher t on c.teacher_id = t.id
+        left join college on c.college_id = college.id
+        <where>
+            <if test="id != null"> and c.id = #{id}</if>
+            <if test="code != null"> and c.code like concat('%', #{code}, '%')</if>
+            <if test="name != null"> and c.name like concat('%', #{name}, '%')</if>
+            <if test="credit != null"> and c.credit = #{credit}</if>
+            <if test="hours != null"> and c.hours = #{hours}</if>
+            <if test="type != null"> and c.type = #{type}</if>
+            <if test="assessment != null"> and c.assessment = #{assessment}</if>
+            <if test="collegeId != null"> and c.college_id = #{collegeId}</if>
+            <if test="teacherId != null"> and c.teacher_id = #{teacherId}</if>
+            <if test="status != null"> and c.status = #{status}</if>
+            <if test="editPending != null"> and c.edit_pending = #{editPending}</if>
+        </where>
+        order by c.id desc
+    </select>
+    <select id="selectById" resultType="com.example.entity.Course">
+        select <include refid="Base_Column_List" /> from course where id = #{id}
+    </select>
+    <delete id="deleteById">
+        delete from course where id = #{id}
+    </delete>
+    <insert id="insert" parameterType="com.example.entity.Course" useGeneratedKeys="true">
+        insert into course
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="code != null">code,</if>
+            <if test="name != null">name,</if>
+            <if test="credit != null">credit,</if>
+            <if test="hours != null">hours,</if>
+            <if test="type != null">type,</if>
+            <if test="assessment != null">assessment,</if>
+            <if test="collegeId != null">college_id,</if>
+            <if test="intro != null">intro,</if>
+            <if test="prereq != null">prereq,</if>
+            <if test="introDraft != null">intro_draft,</if>
+            <if test="prereqDraft != null">prereq_draft,</if>
+            <if test="pendingStartTime != null">pending_start_time,</if>
+            <if test="pendingEndTime != null">pending_end_time,</if>
+            <if test="pendingPlace != null">pending_place,</if>
+            <if test="editReason != null">edit_reason,</if>
+            <if test="time != null">time,</if>
+            <if test="place != null">place,</if>
+            <if test="maxEnroll != null">max_enroll,</if>
+            <if test="teacherId != null">teacher_id,</if>
+            <if test="status != null">status,</if>
+            <if test="auditRemark != null">audit_remark,</if>
+            <if test="editPending != null">edit_pending,</if>
+            <if test="selectedCount != null">selected_count,</if>
+            <if test="createdBy != null">created_by,</if>
+            <if test="createdTime != null">created_time,</if>
+            <if test="updatedTime != null">updated_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="code != null">#{code},</if>
+            <if test="name != null">#{name},</if>
+            <if test="credit != null">#{credit},</if>
+            <if test="hours != null">#{hours},</if>
+            <if test="type != null">#{type},</if>
+            <if test="assessment != null">#{assessment},</if>
+            <if test="collegeId != null">#{collegeId},</if>
+            <if test="intro != null">#{intro},</if>
+            <if test="prereq != null">#{prereq},</if>
+            <if test="introDraft != null">#{introDraft},</if>
+            <if test="prereqDraft != null">#{prereqDraft},</if>
+            <if test="pendingStartTime != null">#{pendingStartTime},</if>
+            <if test="pendingEndTime != null">#{pendingEndTime},</if>
+            <if test="pendingPlace != null">#{pendingPlace},</if>
+            <if test="editReason != null">#{editReason},</if>
+            <if test="time != null">#{time},</if>
+            <if test="place != null">#{place},</if>
+            <if test="maxEnroll != null">#{maxEnroll},</if>
+            <if test="teacherId != null">#{teacherId},</if>
+            <if test="status != null">#{status},</if>
+            <if test="auditRemark != null">#{auditRemark},</if>
+            <if test="editPending != null">#{editPending},</if>
+            <if test="selectedCount != null">#{selectedCount},</if>
+            <if test="createdBy != null">#{createdBy},</if>
+            <if test="createdTime != null">#{createdTime},</if>
+            <if test="updatedTime != null">#{updatedTime},</if>
+        </trim>
+    </insert>
+    <update id="updateById" parameterType="com.example.entity.Course">
+        update course
+        <set>
+            <if test="code != null">code = #{code},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="credit != null">credit = #{credit},</if>
+            <if test="hours != null">hours = #{hours},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="assessment != null">assessment = #{assessment},</if>
+            <if test="collegeId != null">college_id = #{collegeId},</if>
+            <if test="intro != null">intro = #{intro},</if>
+            <if test="prereq != null">prereq = #{prereq},</if>
+            <if test="introDraft != null">intro_draft = #{introDraft},</if>
+            <if test="prereqDraft != null">prereq_draft = #{prereqDraft},</if>
+            <if test="pendingStartTime != null">pending_start_time = #{pendingStartTime},</if>
+            <if test="pendingEndTime != null">pending_end_time = #{pendingEndTime},</if>
+            <if test="pendingPlace != null">pending_place = #{pendingPlace},</if>
+            <if test="editReason != null">edit_reason = #{editReason},</if>
+            <if test="time != null">time = #{time},</if>
+            <if test="place != null">place = #{place},</if>
+            <if test="maxEnroll != null">max_enroll = #{maxEnroll},</if>
+            <if test="teacherId != null">teacher_id = #{teacherId},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="auditRemark != null">audit_remark = #{auditRemark},</if>
+            <if test="editPending != null">edit_pending = #{editPending},</if>
+            <if test="selectedCount != null">selected_count = #{selectedCount},</if>
+            <if test="createdBy != null">created_by = #{createdBy},</if>
+            <if test="createdTime != null">created_time = #{createdTime},</if>
+            <if test="updatedTime != null">updated_time = #{updatedTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+</mapper>

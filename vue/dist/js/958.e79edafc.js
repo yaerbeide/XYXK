@@ -1,0 +1,2 @@
+"use strict";(self["webpackChunkvue"]=self["webpackChunkvue"]||[]).push([[958],{2958:function(e,u,r){r.r(u),r.d(u,{default:function(){return f}});var t=function(){var e=this,u=e._self._c;return u("div")},n=[],a={name:"Home",data(){return{user:JSON.parse(localStorage.getItem("user")||"{}")}}},s=a,l=r(1001),c=(0,l.Z)(s,t,n,!1,null,"43f40ab5",null),f=c.exports}}]);
+//# sourceMappingURL=958.e79edafc.js.map

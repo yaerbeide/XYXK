@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.FloorMapper">
+    <sql id="Base_Column_List">
+        id,building,name,floor_no,content
+    </sql>
+    <select id="selectAll" resultType="com.example.entity.Floor">
+        select <include refid="Base_Column_List" /> from floor
+        <where>
+            <if test="id != null"> and id = #{id}</if>
+            <if test="building != null"> and building like concat('%', #{building}, '%')</if>
+            <if test="name != null"> and name like concat('%', #{name}, '%')</if>
+            <if test="floorNo != null"> and floor_no = #{floorNo}</if>
+        </where>
+        order by id desc
+    </select>
+    <select id="selectById" resultType="com.example.entity.Floor">
+        select <include refid="Base_Column_List" /> from floor where id = #{id}
+    </select>
+    <delete id="deleteById">
+        delete from floor where id = #{id}
+    </delete>
+    <insert id="insert" parameterType="com.example.entity.Floor" useGeneratedKeys="true">
+        insert into floor
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="building != null">building,</if>
+            <if test="name != null">name,</if>
+            <if test="floorNo != null">floor_no,</if>
+            <if test="content != null">content,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="building != null">#{building},</if>
+            <if test="name != null">#{name},</if>
+            <if test="floorNo != null">#{floorNo},</if>
+            <if test="content != null">#{content},</if>
+        </trim>
+    </insert>
+    <update id="updateById" parameterType="com.example.entity.Floor">
+        update floor
+        <set>
+            <if test="building != null">building = #{building},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="floorNo != null">floor_no = #{floorNo},</if>
+            <if test="content != null">content = #{content},</if>
+        </set>
+        where id = #{id}
+    </update>
+</mapper>
+

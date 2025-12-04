@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.example.mapper.CourseScheduleMapper">
+  <resultMap id="BaseResultMap" type="com.example.entity.CourseSchedule">
+    <id property="id" column="id" />
+    <result property="courseId" column="course_id" />
+    <result property="teacherId" column="teacher_id" />
+    <result property="classroomId" column="classroom_id" />
+    <result property="term" column="term" />
+    <result property="dayOfWeek" column="day_of_week" />
+    <result property="weekFrom" column="week_from" />
+    <result property="weekTo" column="week_to" />
+    <result property="periodFrom" column="period_from" />
+    <result property="periodTo" column="period_to" />
+    <result property="createdTime" column="created_time" />
+    <result property="updatedTime" column="updated_time" />
+  </resultMap>
+
+  <sql id="Base_Column_List">
+    id, course_id, teacher_id, classroom_id, term, day_of_week, week_from, week_to, period_from, period_to, created_time, updated_time
+  </sql>
+
+  <insert id="insert" parameterType="com.example.entity.CourseSchedule" useGeneratedKeys="true" keyProperty="id">
+    insert into course_schedule(course_id, teacher_id, classroom_id, term, day_of_week, week_from, week_to, period_from, period_to, created_time, updated_time)
+    values(#{courseId}, #{teacherId}, #{classroomId}, #{term}, #{dayOfWeek}, #{weekFrom}, #{weekTo}, #{periodFrom}, #{periodTo}, now(), now())
+  </insert>
+
+  <update id="updateById" parameterType="com.example.entity.CourseSchedule">
+    update course_schedule set course_id=#{courseId}, teacher_id=#{teacherId}, classroom_id=#{classroomId}, term=#{term}, day_of_week=#{dayOfWeek}, week_from=#{weekFrom}, week_to=#{weekTo}, period_from=#{periodFrom}, period_to=#{periodTo}, updated_time=now() where id=#{id}
+  </update>
+
+  <delete id="deleteById" parameterType="int">
+    delete from course_schedule where id=#{id}
+  </delete>
+
+  <select id="selectById" parameterType="int" resultMap="BaseResultMap">
+    select <include refid="Base_Column_List"/> from course_schedule where id=#{id}
+  </select>
+
+  <select id="selectAll" parameterType="com.example.entity.CourseSchedule" resultMap="BaseResultMap">
+    select <include refid="Base_Column_List"/> from course_schedule
+    <where>
+      <if test="courseId!=null"> and course_id=#{courseId}</if>
+      <if test="teacherId!=null"> and teacher_id=#{teacherId}</if>
+      <if test="classroomId!=null"> and classroom_id=#{classroomId}</if>
+      <if test="term!=null and term!=''"> and term=#{term}</if>
+      <if test="dayOfWeek!=null"> and day_of_week=#{dayOfWeek}</if>
+    </where>
+    order by id desc
+  </select>
+
+  <select id="selectByCourseId" parameterType="int" resultMap="BaseResultMap">
+    select <include refid="Base_Column_List"/> from course_schedule where course_id=#{courseId} order by id desc
+  </select>
+
+  <select id="selectCourseScheduleCounts" resultType="map">
+    select course_id as courseId, count(*) as cnt from course_schedule group by course_id
+  </select>
+
+  <update id="updateWeeksByCourseId">
+    update course_schedule set week_from=#{weekFrom}, week_to=#{weekTo}, updated_time=now() where course_id=#{courseId}
+  </update>
+
+  <select id="selectStudentSchedule" parameterType="int" resultType="map">
+    select 
+      cs.id, cs.course_id as courseId, c.name as courseName, c.credit, c.teacher_id as teacherId, t.name as teacherName,
+      cs.day_of_week as dayOfWeek, cs.week_from as weekFrom, cs.week_to as weekTo, cs.period_from as periodFrom, cs.period_to as periodTo,
+      cs.classroom_id as classroomId, cr.name as classroomName, f.building, f.name as floorName
+    from course_selection sel
+    join course c on sel.course_id = c.id
+    join course_schedule cs on c.id = cs.course_id
+    left join teacher t on c.teacher_id = t.id
+    left join classroom cr on cs.classroom_id = cr.id
+    left join floor f on cr.floor_id = f.id
+    where sel.student_id = #{studentId} and sel.status = 'SELECTED'
+  </select>
+
+  <select id="selectTeacherSchedule" parameterType="int" resultType="map">
+    select 
+      cs.id, cs.course_id as courseId, c.name as courseName, c.credit,
+      cs.day_of_week as dayOfWeek, cs.week_from as weekFrom, cs.week_to as weekTo, cs.period_from as periodFrom, cs.period_to as periodTo,
+      cs.classroom_id as classroomId, cr.name as classroomName, f.building, f.name as floorName,
+      (select count(*) from course_selection sel where sel.course_id = c.id and sel.status = 'SELECTED') as selectedCount
+    from course c
+    join course_schedule cs on c.id = cs.course_id
+    left join classroom cr on cs.classroom_id = cr.id
+    left join floor f on cr.floor_id = f.id
+    where c.teacher_id = #{teacherId}
+  </select>
+</mapper>

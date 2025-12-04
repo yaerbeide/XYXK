@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.NotificationMapper">
+  <resultMap id="BaseResultMap" type="com.example.entity.Notification">
+    <id column="id" property="id" />
+    <result column="user_id" property="userId" />
+    <result column="role" property="role" />
+    <result column="title" property="title" />
+    <result column="content" property="content" />
+    <result column="is_read" property="isRead" />
+    <result column="created_time" property="createdTime" />
+  </resultMap>
+
+  <sql id="Base_Column_List">
+    id, user_id, role, title, content, is_read, created_time
+  </sql>
+
+  <insert id="insert" parameterType="com.example.entity.Notification" useGeneratedKeys="true" keyProperty="id">
+    insert into notification(user_id, role, title, content, is_read, created_time)
+    values(#{userId}, #{role}, #{title}, #{content}, 0, now())
+  </insert>
+
+  <update id="updateById" parameterType="com.example.entity.Notification">
+    update notification
+    <set>
+      <if test="isRead != null">is_read = #{isRead},</if>
+    </set>
+    where id = #{id}
+  </update>
+
+  <delete id="deleteById" parameterType="int">
+    delete from notification where id = #{id}
+  </delete>
+
+  <select id="selectById" parameterType="int" resultMap="BaseResultMap">
+    select <include refid="Base_Column_List"/> from notification where id = #{id}
+  </select>
+
+  <select id="selectAll" parameterType="com.example.entity.Notification" resultMap="BaseResultMap">
+    select <include refid="Base_Column_List"/> from notification
+    <where>
+      <if test="userId != null"> and user_id = #{userId}</if>
+      <if test="role != null"> and role = #{role}</if>
+      <if test="isRead != null"> and is_read = #{isRead}</if>
+    </where>
+    order by id desc
+  </select>
+</mapper>
